@@ -2,99 +2,503 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>STARFORGE HW-1 | Teleoperation Ground Station</title>
+  <title>STARFORGE HW-1 — Rover Teleoperation Console</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; }
-    header { padding: 12px 20px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
-    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; padding: 16px; max-width: 1200px; margin: auto; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
-    img { width: 100%; border-radius: 8px; background: #000; min-height: 360px; object-fit: contain; }
-    .bar-bg { width: 100%; height: 18px; background: #21262d; border-radius: 9px; overflow: hidden; margin: 8px 0; }
-    .bar-fill { height: 100%; width: 0%; background: #3fb950; transition: width 0.2s, background 0.2s; }
-    .btn { padding: 10px 14px; border: 1px solid #30363d; border-radius: 6px; background: #21262d; color: #e6edf3; cursor: pointer; font-weight: 600; }
-    .btn:hover { background: #30363d; }
-    .estop { background: #da3633; border-color: #f85149; width: 100%; margin-top: 10px; }
-    .metric { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #21262d; font-size: 14px; }
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --soft: #f6f8fb;
+      --line: #dbe3ee;
+      --ink: #0f172a;
+      --muted: #52627a;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --vid: #2563eb;
+      --tlm: #d97706;
+      --cmd: #16a34a;
+      --cam: #090d16;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .mono { font-family: 'Consolas', 'Cascadia Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    /* TOP BAR */
+    header {
+      height: 52px; padding: 0 20px; background: var(--card); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--ink); color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 13px;
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .status-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-bad { background: var(--bad-bg); color: var(--bad); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+
+    /* 3-COLUMN STORY LAYOUT */
+    main {
+      flex: 1; display: grid; grid-template-columns: 270px 1fr 310px; gap: 14px;
+      padding: 14px 18px; min-height: 0;
+    }
+    .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .c-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--muted); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* LEFT COLUMN: KEYCAPS & CONTROLS */
+    .wasd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 6px; }
+    .key {
+      height: 48px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft);
+      box-shadow: 0 2px 0 #cbd5e1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 15px; cursor: pointer; user-select: none;
+      transition: transform 0.06s, background 0.08s;
+    }
+    .key small { font-size: 9px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+    .key.pressed { background: var(--vid); border-color: var(--vid); color: #fff; transform: translateY(2px); box-shadow: none; }
+    .key.pressed small { color: rgba(255,255,255,0.85); }
+
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pill-btn {
+      padding: 8px 4px; border-radius: 7px; border: 1px solid var(--line); background: var(--soft);
+      color: var(--ink); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn:hover { border-color: #94a3b8; }
+    .pill-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .custom-row { display: flex; gap: 6px; margin-top: 7px; }
+    .custom-row input {
+      flex: 1; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--soft); font-size: 12px; color: var(--ink);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .btn-rec { border-color: var(--line); background: var(--card); }
+    .btn-rec.recording { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+    .estop-btn {
+      width: 100%; padding: 13px; border-radius: 9px; border: none; background: #dc2626;
+      color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.4px; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(220,38,38,0.28);
+    }
+    .estop-btn:hover { background: #b91c1c; }
+    .reset-btn {
+      width: 100%; padding: 9px; margin-top: 7px; border-radius: 8px;
+      border: 1px solid #86efac; background: var(--ok-bg); color: var(--ok);
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    /* CENTER COLUMN: CAMERA + RADIAL METER */
+    .center { display: grid; grid-template-rows: 1fr 228px; gap: 12px; min-height: 0; }
+    .cam-card {
+      background: var(--cam); border-radius: 12px; position: relative; overflow: hidden;
+      border: 1px solid #1e293b; display: flex; align-items: center; justify-content: center;
+    }
+    .cam-card img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .cam-pill {
+      position: absolute; top: 12px; left: 12px; padding: 5px 11px; border-radius: 999px;
+      background: rgba(9,13,22,0.78); color: #f8fafc; font-size: 11.5px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(4px);
+    }
+    .cam-pill-r { left: auto; right: 12px; }
+
+    .meter-card { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; }
+    .gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .meter-right { display: flex; flex-direction: column; gap: 8px; height: 100%; min-width: 0; }
+    .summary-line { font-size: 13.5px; font-weight: 700; }
+    .summary-line span { font-weight: 600; color: var(--muted); }
+    .stack-bar { display: flex; height: 12px; border-radius: 6px; background: #e2e8f0; overflow: hidden; }
+    .s-vid { background: var(--vid); transition: width 0.2s; }
+    .s-tlm { background: var(--tlm); transition: width 0.2s; }
+    .s-cmd { background: var(--cmd); transition: width 0.2s; }
+    .stack-leg { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); }
+    .stack-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    canvas { width: 100%; flex: 1; min-height: 76px; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; display: block; }
+
+    /* RIGHT COLUMN: PLAIN-ENGLISH STATUS + COLLAPSIBLE TECH SPECS */
+    .kpi-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi { background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; }
+    .kpi .k { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .kpi .v { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    .path-list { display: flex; flex-direction: column; gap: 8px; }
+    .step {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      border-radius: 9px; background: var(--soft); border: 1px solid var(--line);
+    }
+    .step-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--bad); flex-shrink: 0; }
+    .step-dot.ok { background: var(--ok); }
+    .step-info { flex: 1; min-width: 0; }
+    .step-name { font-size: 12.5px; font-weight: 800; }
+    .step-sub { font-size: 11.2px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; }
+    summary {
+      font-size: 12px; font-weight: 800; color: var(--ink); cursor: pointer;
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .tech-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; }
+    .t-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+    .t-row span:first-child { color: var(--muted); }
+    .t-row span:last-child { font-weight: 700; }
+    .pins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 8px 0 6px; text-align: center; }
+    .pin { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 4px 2px; font-size: 10px; color: var(--muted); }
+    .pin b { display: block; color: var(--ink); font-size: 12px; }
+    .pin-bar { height: 4px; background: #dbe3ee; border-radius: 2px; overflow: hidden; margin-top: 3px; }
+    .pin-bar i { display: block; height: 100%; width: 0%; background: var(--vid); }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>STARFORGE HW-1</strong> — Bandwidth-Capped Teleoperation HUD</div>
-    <div id="link-badge">LINK: WAITING...</div>
-  </header>
-  <div class="grid">
-    <div class="card">
-      <img src="/video_feed" alt="Live Rover Feed" />
-      <p style="font-size:13px;color:#8b949e;">Controls: <b>W/A/S/D</b> to drive &bull; <b>Spacebar</b> for E-Stop</p>
+    <div class="brand">
+      <div class="brand-mark">SF</div>
+      <div>
+        <h1>STARFORGE HW-1</h1>
+        <span>Bandwidth-Capped Teleoperation Rover</span>
+      </div>
     </div>
-    <div class="card">
-      <h3 style="margin-top:0;">IP-Layer Bandwidth Meter</h3>
-      <div id="bw-text" style="font-size:20px;font-weight:700;">0.0 / 250.0 kbps</div>
-      <div class="bar-bg"><div id="bw-bar" class="bar-fill"></div></div>
-      <div class="metric"><span>Video</span><span id="m-vid">0 kbps</span></div>
-      <div class="metric"><span>Telemetry</span><span id="m-tel">0 kbps</span></div>
-      <div class="metric"><span>Commands (UDP)</span><span id="m-cmd">0 kbps</span></div>
-      <div class="metric"><span>Quality Tier</span><span id="m-tier">--</span></div>
-      <div class="metric"><span>Dropped Frames</span><span id="m-drop">0</span></div>
+    <div class="top-right">
+      <div id="pwr-pill" class="status-pill pill-ok"><span class="dot"></span><span id="pwr-txt">Power Healthy</span></div>
+      <div id="link-pill" class="status-pill pill-bad"><span class="dot"></span><span id="link-txt">Waiting for Rover</span></div>
+    </div>
+  </header>
 
-      <div style="margin-top:14px;">
-        <label style="font-size:13px;color:#8b949e;">Set Organizer Cap (kbps):</label>
-        <div style="display:flex;gap:8px;margin-top:6px;">
-          <button class="btn" onclick="setCap(250)">250</button>
-          <button class="btn" onclick="setCap(150)">150</button>
-          <button class="btn" onclick="setCap(80)">80</button>
+  <main>
+    <!-- LEFT: CONTROLS & PRESETS -->
+    <section class="col">
+      <div class="card">
+        <div class="c-title">Drive Controls <span>Keyboard / Click</span></div>
+        <div class="wasd">
+          <div></div>
+          <div class="key" id="k-w" onpointerdown="press('w')" onpointerup="release('w')" onpointerleave="release('w')">W<small>FWD</small></div>
+          <div></div>
+          <div class="key" id="k-a" onpointerdown="press('a')" onpointerup="release('a')" onpointerleave="release('a')">A<small>LEFT</small></div>
+          <div class="key" id="k-s" onpointerdown="press('s')" onpointerup="release('s')" onpointerleave="release('s')">S<small>REV</small></div>
+          <div class="key" id="k-d" onpointerdown="press('d')" onpointerup="release('d')" onpointerleave="release('d')">D<small>RIGHT</small></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;">Hold keys to drive &bull; Release to stop</div>
+      </div>
+
+      <div class="card">
+        <div class="c-title">Rover Speed</div>
+        <div class="seg">
+          <button class="pill-btn" id="g-35" onclick="setGear(35)">Crawl 35%</button>
+          <button class="pill-btn active" id="g-55" onclick="setGear(55)">Normal 55%</button>
+          <button class="pill-btn" id="g-80" onclick="setGear(80)">Fast 80%</button>
         </div>
       </div>
-      <button class="btn estop" onclick="triggerEstop()">EMERGENCY STOP (SPACE)</button>
-    </div>
-  </div>
+
+      <div class="card">
+        <div class="c-title">Data Limit (Cap) <span>kbps</span></div>
+        <div class="seg mono">
+          <button class="pill-btn" id="c-250" onclick="setCap(250)">250</button>
+          <button class="pill-btn" id="c-150" onclick="setCap(150)">150</button>
+          <button class="pill-btn" id="c-80" onclick="setCap(80)">80</button>
+        </div>
+        <div class="custom-row">
+          <input id="custom-cap" class="mono" type="number" min="40" max="2000" value="120" />
+          <button class="pill-btn" style="padding:7px 14px;" onclick="setCap(document.getElementById('custom-cap').value)">Apply</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="c-title">Benchmark Recording</div>
+        <div class="btn-row">
+          <button id="rec-btn" class="pill-btn btn-rec" onclick="toggleLog()">● Record CSV</button>
+          <button class="pill-btn" onclick="resetStats()">Clear Stats</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:auto;">
+        <button class="estop-btn" onclick="triggerEstop()">EMERGENCY STOP (SPACE)</button>
+        <button class="reset-btn" onclick="resetEstop()">Resume / Reset (R)</button>
+      </div>
+    </section>
+
+    <!-- CENTER: DARK CAMERA + RADIAL SPEEDOMETER GAUGE -->
+    <section class="center">
+      <div class="cam-card">
+        <img src="/video_feed" alt="Live Rover Camera" />
+        <div id="cam-mode" class="cam-pill mono">Connecting camera...</div>
+        <div id="cam-fps" class="cam-pill cam-pill-r mono">0.0 FPS</div>
+      </div>
+
+      <div class="card meter-card">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 130" width="190" height="122">
+            <path d="M 22 110 A 78 78 0 0 1 178 110" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M 22 110 A 78 78 0 0 1 178 110" fill="none" stroke="#16a34a" stroke-width="16" stroke-linecap="round"
+                  stroke-dasharray="245" stroke-dashoffset="245" style="transition:stroke-dashoffset 0.25s, stroke 0.25s;"/>
+            <text id="g-num" x="100" y="92" text-anchor="middle" font-size="30" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">0.0</text>
+            <text id="g-cap" x="100" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52627a">of 250 kbps limit</text>
+          </svg>
+        </div>
+
+        <div class="meter-right">
+          <div id="plain-status" class="summary-line">Waiting for live data stream...</div>
+          <div class="stack-bar">
+            <div id="s-vid" class="s-vid" style="width:0%"></div>
+            <div id="s-tlm" class="s-tlm" style="width:0%"></div>
+            <div id="s-cmd" class="s-cmd" style="width:0%"></div>
+          </div>
+          <div class="stack-leg mono">
+            <span><i style="background:var(--vid)"></i>Video: <b id="l-vid">0</b> kbps</span>
+            <span><i style="background:var(--tlm)"></i>Status: <b id="l-tlm">0</b> kbps</span>
+            <span><i style="background:var(--cmd)"></i>Controls: <b id="l-cmd">0</b> kbps</span>
+          </div>
+          <canvas id="bw-chart" width="540" height="84"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: PLAIN-ENGLISH STATUS + EXPANDABLE TECH DETAILS -->
+    <section class="col">
+      <div class="card">
+        <div class="c-title">Live Summary</div>
+        <div class="kpi-2x2 mono">
+          <div class="kpi"><div class="k">Average Speed</div><div id="k-avg" class="v">0.0</div></div>
+          <div class="kpi"><div class="k">Peak Usage</div><div id="k-peak" class="v">0.0</div></div>
+          <div class="kpi"><div class="k">Times Over Cap</div><div id="k-viol" class="v" style="color:var(--ok);">0</div></div>
+          <div class="kpi"><div class="k">Video Smoothness</div><div id="k-fps" class="v">0.0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="c-title">Signal Path (Live Health)</div>
+        <div class="path-list">
+          <div class="step">
+            <div id="dot-1" class="step-dot ok"></div>
+            <div class="step-info">
+              <div class="step-name">1. Laptop Controls</div>
+              <div id="st-1" class="step-sub mono">Stopped (L: 0% · R: 0%)</div>
+            </div>
+          </div>
+          <div class="step">
+            <div id="dot-2" class="step-dot"></div>
+            <div class="step-info">
+              <div class="step-name">2. Rover Brain (Pi 5)</div>
+              <div id="st-2" class="step-sub">Waiting for connection...</div>
+            </div>
+          </div>
+          <div class="step">
+            <div id="dot-3" class="step-dot"></div>
+            <div class="step-info">
+              <div class="step-name">3. Motor Safety (ESP32-S3)</div>
+              <div id="st-3" class="step-sub">Waiting for motor status...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary><span>Tech Details &amp; Diagnostics</span><span style="color:var(--muted);">▾</span></summary>
+        <div class="tech-body mono">
+          <div class="t-row"><span>UART TX (Pi → S3)</span><span id="t-uart">--</span></div>
+          <div class="t-row"><span>ESP32 Event</span><span id="t-evt">NONE</span></div>
+          <div class="pins">
+            <div class="pin">G4 L+<b id="p-lr">0</b><div class="pin-bar"><i id="b-lr"></i></div></div>
+            <div class="pin">G5 L-<b id="p-ll">0</b><div class="pin-bar"><i id="b-ll"></i></div></div>
+            <div class="pin">G7 R+<b id="p-rr">0</b><div class="pin-bar"><i id="b-rr"></i></div></div>
+            <div class="pin">G15 R-<b id="p-rl">0</b><div class="pin-bar"><i id="b-rl"></i></div></div>
+          </div>
+          <div class="t-row"><span>Pi Encode Time</span><span id="t-enc">-- ms</span></div>
+          <div class="t-row"><span>Frame Age (Rx-Tx)</span><span id="t-frm">-- ms</span></div>
+          <div class="t-row"><span>Command Age (Pi)</span><span id="t-cmd">-- ms</span></div>
+          <div class="t-row"><span>Dropped Frames</span><span id="t-drop">0</span></div>
+          <div class="t-row"><span>Total Sent</span><span id="t-kb">0.0 KB</span></div>
+          <div class="t-row"><span>Pi Temp / Load</span><span id="t-tmp">-- °C / --</span></div>
+          <div class="t-row"><span>Pi RAM Used</span><span id="t-ram">-- %</span></div>
+          <div class="t-row"><span>Throttle Flag</span><span id="t-thr">0x0</span></div>
+          <div class="t-row"><span>Watchdog</span><span>Pi 250ms · S3 450ms</span></div>
+        </div>
+      </details>
+    </section>
+  </main>
+
   <script>
     const ws = new WebSocket(`ws://${location.host}/ws`);
     const keys = new Set();
+    let maxSpeed = 55, estopActive = false;
+    const hist = [], MAX_PTS = 80;
+    let sumKbps = 0, cntKbps = 0, peakKbps = 0, violations = 0;
+    let logging = false, csvRows = [];
+    const canvas = document.getElementById('bw-chart'), ctx = canvas.getContext('2d');
 
+    function resetStats() { sumKbps = 0; cntKbps = 0; peakKbps = 0; violations = 0; hist.length = 0; }
+    function toggleLog() {
+      const b = document.getElementById('rec-btn');
+      if (!logging) {
+        logging = true;
+        csvRows = ['ts,cap_kbps,total_kbps,video_kbps,telem_kbps,cmd_kbps,tier,rx_fps,encode_ms,frame_age_ms,cmd_age_ms,dropped_frames,temp_c,ram_pct,load_1m,throttled'];
+        b.textContent = '■ Save CSV'; b.classList.add('recording');
+      } else {
+        logging = false;
+        b.textContent = '● Record CSV'; b.classList.remove('recording');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csvRows.join('\n')], { type: 'text/csv' }));
+        a.download = `starforge_v1_benchmark_${Date.now()}.csv`; a.click();
+      }
+    }
+
+    function setGear(pct) { maxSpeed = pct; [35,55,80].forEach(g => document.getElementById(`g-${g}`).classList.toggle('active', g === pct)); sendDrive(); }
+    function setCap(kbps) { const v = Math.max(40, Number(kbps) || 250); if (ws.readyState === 1) ws.send(JSON.stringify({ cap_kbps: v })); }
+    function triggerEstop() { estopActive = true; keys.clear(); syncKeys(); if (ws.readyState === 1) ws.send(JSON.stringify({ left: 0, right: 0, estop: true })); }
+    function resetEstop() { estopActive = false; if (ws.readyState === 1) ws.send(JSON.stringify({ left: 0, right: 0, estop: false })); }
+    function syncKeys() { 'wasd'.split('').forEach(k => document.getElementById(`k-${k}`).classList.toggle('pressed', keys.has(k))); }
+    function press(k) { if (!keys.has(k)) { keys.add(k); syncKeys(); sendDrive(); } }
+    function release(k) { if (keys.has(k)) { keys.delete(k); syncKeys(); sendDrive(); } }
     function sendDrive() {
-      let fwd = (keys.has('w') ? 1 : 0) - (keys.has('s') ? 1 : 0);
-      let turn = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
-      let left = Math.max(-100, Math.min(100, (fwd + turn) * 50));
-      let right = Math.max(-100, Math.min(100, (fwd - turn) * 50));
+      if (estopActive) return;
+      const f = (keys.has('w')?1:0) - (keys.has('s')?1:0);
+      const t = (keys.has('d')?1:0) - (keys.has('a')?1:0);
+      const left = Math.max(-100, Math.min(100, (f + t) * maxSpeed));
+      const right = Math.max(-100, Math.min(100, (f - t) * maxSpeed));
       if (ws.readyState === 1) ws.send(JSON.stringify({ left, right, estop: false }));
     }
 
-    function triggerEstop() {
-      keys.clear();
-      if (ws.readyState === 1) ws.send(JSON.stringify({ left: 0, right: 0, estop: true }));
-    }
-
-    function setCap(kbps) {
-      if (ws.readyState === 1) ws.send(JSON.stringify({ cap_kbps: kbps }));
-    }
-
-    window.addEventListener('keydown', e => {
+    addEventListener('keydown', e => {
       if (e.code === 'Space') { e.preventDefault(); triggerEstop(); return; }
       const k = e.key.toLowerCase();
-      if ('wasd'.includes(k) && !keys.has(k)) { keys.add(k); sendDrive(); }
+      if (k === 'r') { resetEstop(); return; }
+      if ('wasd'.includes(k)) press(k);
     });
-    window.addEventListener('keyup', e => {
-      const k = e.key.toLowerCase();
-      if (keys.has(k)) { keys.delete(k); sendDrive(); }
-    });
+    addEventListener('keyup', e => { const k = e.key.toLowerCase(); if ('wasd'.includes(k)) release(k); });
+
+    function drawChart(cap) {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const maxY = Math.max(cap * 1.2, ...hist, 100);
+      const capY = h - (cap / maxY) * (h - 14) - 6;
+      // safe zone fill
+      ctx.fillStyle = 'rgba(22,163,74,0.06)';
+      ctx.fillRect(0, capY, w, h - capY);
+      // cap line
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(0, capY); ctx.lineTo(w, capY); ctx.stroke();
+      ctx.setLineDash([]);
+      // actual line
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      hist.forEach((v, i) => {
+        const x = (i / Math.max(1, MAX_PTS - 1)) * w;
+        const y = h - (v / maxY) * (h - 14) - 6;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function setPin(iv, ib, val) {
+      document.getElementById(iv).textContent = val;
+      document.getElementById(ib).style.width = `${Math.min(100, (val / 255) * 100)}%`;
+    }
 
     ws.onmessage = (ev) => {
-      const data = JSON.parse(ev.data);
-      const u = data.usage || {};
-      const pct = Math.min(100, u.utilization_pct || 0);
-      document.getElementById('bw-text').textContent = `${u.total_kbps ?? 0} / ${u.cap_kbps ?? 250} kbps`;
-      const bar = document.getElementById('bw-bar');
-      bar.style.width = pct + '%';
-      bar.style.background = pct > 90 ? '#f85149' : pct > 75 ? '#f0883e' : '#3fb950';
-      document.getElementById('m-vid').textContent = `${u.video_kbps ?? 0} kbps`;
-      document.getElementById('m-tel').textContent = `${u.telemetry_kbps ?? 0} kbps`;
-      document.getElementById('m-cmd').textContent = `${u.command_kbps ?? 0} kbps`;
-      document.getElementById('m-tier').textContent = u.tier ?? '--';
-      document.getElementById('m-drop').textContent = u.dropped_frames ?? 0;
-      const badge = document.getElementById('link-badge');
-      badge.textContent = data.link ? 'LINK: ACTIVE' : 'LINK: LOST (SAFE STOP)';
-      badge.style.color = data.link ? '#3fb950' : '#f85149';
+      const d = JSON.parse(ev.data);
+      const u = d.usage || {}, ph = d.pi_health || {};
+      const total = u.total_kbps ?? 0, cap = u.cap_kbps ?? 250;
+      const vid = u.video_kbps ?? 0, tlm = u.telemetry_kbps ?? 0, cmd = u.command_kbps ?? 0;
+
+      if (d.link) {
+        sumKbps += total; cntKbps++;
+        if (total > peakKbps) peakKbps = total;
+        if (total > cap) violations++;
+      }
+
+      // Radial speedometer gauge (arc length ~245)
+      const ratio = Math.min(1, cap > 0 ? total / cap : 0);
+      const arc = document.getElementById('gauge-arc');
+      arc.style.strokeDashoffset = `${245 * (1 - ratio)}`;
+      arc.style.stroke = total > cap ? '#dc2626' : ratio > 0.8 ? '#d97706' : '#16a34a';
+      document.getElementById('g-num').textContent = total.toFixed(1);
+      document.getElementById('g-cap').textContent = `of ${cap.toFixed(0)} kbps limit`;
+
+      const spare = Math.max(0, Math.round((1 - ratio) * 100));
+      document.getElementById('plain-status').innerHTML = !d.link
+        ? `<span style="color:var(--bad);">Rover link disconnected — motors halted for safety</span>`
+        : total > cap
+          ? `<span style="color:var(--bad);">Over limit — shrinking video automatically</span>`
+          : `Under limit <span>— ${spare}% headroom spare (${u.tier ?? '--'})</span>`;
+
+      document.getElementById('s-vid').style.width = `${Math.min(100, (vid / cap) * 100)}%`;
+      document.getElementById('s-tlm').style.width = `${Math.min(100, (tlm / cap) * 100)}%`;
+      document.getElementById('s-cmd').style.width = `${Math.min(100, (cmd / cap) * 100)}%`;
+      document.getElementById('l-vid').textContent = vid.toFixed(1);
+      document.getElementById('l-tlm').textContent = tlm.toFixed(1);
+      document.getElementById('l-cmd').textContent = cmd.toFixed(1);
+      [250,150,80].forEach(c => document.getElementById(`c-${c}`).classList.toggle('active', Math.round(cap) === c));
+
+      // Camera pills
+      document.getElementById('cam-mode').textContent = `${u.resolution ?? '--'} · Q${u.jpeg_quality ?? '--'}${u.grayscale ? ' · B&W' : ''}`;
+      document.getElementById('cam-fps').textContent = `${(d.rx_fps ?? 0).toFixed(1)} FPS`;
+
+      // Right KPIs
+      document.getElementById('k-avg').textContent = cntKbps ? (sumKbps / cntKbps).toFixed(1) : '0.0';
+      document.getElementById('k-peak').textContent = peakKbps.toFixed(1);
+      const kv = document.getElementById('k-viol'); kv.textContent = violations; kv.style.color = violations > 0 ? 'var(--bad)' : 'var(--ok)';
+      document.getElementById('k-fps').textContent = `${(d.rx_fps ?? 0).toFixed(1)} fps`;
+
+      // Plain-English 3-Step Signal Path
+      const lc = d.laptop_cmd || {};
+      const dir = (lc.left_pct===0 && lc.right_pct===0) ? 'Stopped' : 'Driving';
+      document.getElementById('st-1').textContent = `${dir} (L:${lc.left_pct??0}% · R:${lc.right_pct??0}%)`;
+      document.getElementById('dot-2').className = `step-dot ${d.link ? 'ok' : ''}`;
+      document.getElementById('st-2').textContent = d.link ? `Shrinking video to ${u.resolution ?? '--'} · Healthy` : 'Connection lost';
+      const e = d.esp32 || {};
+      document.getElementById('dot-3').className = `step-dot ${(e.online && !e.failsafe) ? 'ok' : ''}`;
+      document.getElementById('st-3').textContent = e.online ? (e.failsafe ? 'Safe-Stop armed (motors off)' : `Active · L:${e.left_pwm} R:${e.right_pwm}`) : `Last event: ${e.last_event ?? 'NONE'}`;
+
+      // Top status pills
+      const lp = document.getElementById('link-pill'), lt = document.getElementById('link-txt');
+      if (d.estop) { lp.className = 'status-pill pill-bad'; lt.textContent = 'E-Stop Active'; }
+      else if (d.link) { lp.className = 'status-pill pill-ok'; lt.textContent = 'Live & Connected'; }
+      else { lp.className = 'status-pill pill-bad'; lt.textContent = 'Link Lost — Safe Stop'; }
+
+      const thr = ph.throttled ?? '0x0';
+      const pp = document.getElementById('pwr-pill'), pt = document.getElementById('pwr-txt');
+      if (thr === '0x0' || thr === 'N/A') { pp.className = 'status-pill pill-ok'; pt.textContent = 'Power Healthy'; }
+      else { pp.className = 'status-pill pill-warn'; pt.textContent = `Power Warn (${thr})`; }
+
+      // Expandable Tech Details
+      document.getElementById('t-uart').textContent = d.pi_uart_tx ?? '--';
+      document.getElementById('t-evt').textContent = e.last_event ?? 'NONE';
+      setPin('p-lr','b-lr', e.l_rpwm ?? 0); setPin('p-ll','b-ll', e.l_lpwm ?? 0);
+      setPin('p-rr','b-rr', e.r_rpwm ?? 0); setPin('p-rl','b-rl', e.r_lpwm ?? 0);
+      document.getElementById('t-enc').textContent = d.encode_ms !== undefined ? `${d.encode_ms} ms` : '-- ms';
+      document.getElementById('t-frm').textContent = d.frame_age_ms >= 0 ? `${d.frame_age_ms} ms` : '-- ms';
+      document.getElementById('t-cmd').textContent = d.cmd_age_ms >= 0 ? `${d.cmd_age_ms} ms` : '-- ms';
+      document.getElementById('t-drop').textContent = u.dropped_frames ?? 0;
+      document.getElementById('t-kb').textContent = `${(u.total_kb ?? 0).toFixed(1)} KB`;
+      document.getElementById('t-tmp').textContent = `${ph.temp_c ?? '--'} °C / ${ph.load_1m ?? '--'}`;
+      document.getElementById('t-ram').textContent = `${ph.ram_pct ?? '--'} %`;
+      document.getElementById('t-thr').textContent = thr;
+
+      hist.push(total); if (hist.length > MAX_PTS) hist.shift();
+      drawChart(cap);
+
+      if (logging && d.link) {
+        csvRows.push([new Date().toISOString(), cap, total, vid, tlm, cmd, u.tier ?? '', d.rx_fps ?? 0,
+          d.encode_ms ?? 0, d.frame_age_ms ?? -1, d.cmd_age_ms ?? -1, u.dropped_frames ?? 0,
+          ph.temp_c ?? 0, ph.ram_pct ?? 0, ph.load_1m ?? 0, thr].join(','));
+      }
     };
   </script>
 </body>

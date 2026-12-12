@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" width="1440" height="860" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <!-- Clean IEEE Arrow Markers -->
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- White IEEE Publication Background -->
+  <rect width="1440" height="860" fill="#ffffff"/>
+  <rect x="14" y="14" width="1412" height="832" rx="6" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- TITLE BLOCK -->
+  <rect x="24" y="24" width="1392" height="66" rx="4" fill="#0f172a"/>
+  <text x="44" y="52" font-size="19" font-weight="700" fill="#f8fafc" letter-spacing="0.3">STARFORGE HW-1: Bandwidth-Capped Teleoperation System Architecture</text>
+  <text x="44" y="74" font-size="12" fill="#cbd5e1">IEEE-Style Functional Block Diagram — Engineered for Lunar &amp; Mars Surface Mission Bottlenecks (Link Cap, Latency, Command Starvation, LOS Dropout)</text>
+  <rect x="1235" y="37" width="160" height="40" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text x="1315" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="#38bdf8">HARDWARE TRACK</text>
+  <text x="1315" y="69" text-anchor="middle" font-size="10" font-weight="600" fill="#e2e8f0">PS CODE: HW-1 | REV 2.0</text>
+
+  <!-- ==================== DOMAIN I: GROUND STATION ==================== -->
+  <rect x="28" y="110" width="290" height="500" rx="6" fill="#f0f7ff" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="7,4"/>
+  <rect x="28" y="110" width="290" height="30" rx="6" fill="#1d4ed8"/>
+  <text x="173" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">I. BASE / EARTH GROUND STATION</text>
+
+  <!-- Block I-A -->
+  <rect x="46" y="158" width="254" height="106" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="173" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Operator Teleop WebHUD</text>
+  <line x1="62" y1="188" x2="284" y2="188" stroke="#dbeafe" stroke-width="1.2"/>
+  <text x="173" y="206" text-anchor="middle" font-size="10.2" fill="#334155">• W/A/S/D Control + Speed Gears (35/55/80%)</text>
+  <text x="173" y="223" text-anchor="middle" font-size="10.2" fill="#334155">• E-Stop (Space) / Reset (R)</text>
+  <text x="173" y="240" text-anchor="middle" font-size="10.2" fill="#334155">• Dynamic Cap Input (250 / 150 / 80 / Custom)</text>
+
+  <!-- Block I-B -->
+  <rect x="46" y="286" width="254" height="114" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="173" y="308" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">FastAPI + Dual UDP Bridge</text>
+  <line x1="62" y1="316" x2="284" y2="316" stroke="#dbeafe" stroke-width="1.2"/>
+  <text x="173" y="335" text-anchor="middle" font-size="10.2" fill="#334155">• 4B Binary Cmd + 10 Hz Embedded Heartbeat</text>
+  <text x="173" y="352" text-anchor="middle" font-size="10.2" fill="#334155">• Latest-Command Semantics (No Stale Queue)</text>
+  <text x="173" y="369" text-anchor="middle" font-size="10.2" fill="#b91c1c" font-weight="600">• 0.8 s Telemetry Timeout → LINK: LOST</text>
+  <text x="173" y="386" text-anchor="middle" font-size="10.2" fill="#334155">• WebSocket → Browser Live Refresh</text>
+
+  <!-- Block I-C -->
+  <rect x="46" y="422" width="254" height="114" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="173" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Validation &amp; Results Meter</text>
+  <line x1="62" y1="452" x2="284" y2="452" stroke="#dbeafe" stroke-width="1.2"/>
+  <text x="173" y="471" text-anchor="middle" font-size="10.2" fill="#334155">• IP-Layer Sparkline (Live kbps vs. Cap)</text>
+  <text x="173" y="488" text-anchor="middle" font-size="10.2" fill="#334155">• Video / Telemetry / Control Split</text>
+  <text x="173" y="505" text-anchor="middle" font-size="10.2" fill="#334155">• Rx FPS, Frame Age (ms), Cmd Age (ms)</text>
+  <text x="173" y="522" text-anchor="middle" font-size="10.2" fill="#334155">• Dropped Frames &amp; Active Mode (Res/Q)</text>
+
+  <!-- Internal Domain I Arrows -->
+  <line x1="173" y1="264" x2="173" y2="284" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-dark)" marker-start="url(#arr-dark)"/>
+  <line x1="173" y1="400" x2="173" y2="420" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+  <text x="173" y="582" text-anchor="middle" font-size="9.5" fill="#1e3a8a" font-weight="600">Dedicated Laptop Wi-Fi Hotspot (No Venue Firewall)</text>
+
+  <!-- ==================== DOMAIN II: CONSTRAINED LINK (BOTTLENECKS) ==================== -->
+  <rect x="336" y="110" width="212" height="500" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <rect x="336" y="110" width="212" height="30" rx="6" fill="#be123c"/>
+  <text x="442" y="129" text-anchor="middle" font-size="10.8" font-weight="700" fill="#ffffff">II. CONSTRAINED RF LINK</text>
+  <text x="442" y="156" text-anchor="middle" font-size="9.6" font-weight="700" fill="#881337">LUNAR / MARS MISSION</text>
+  <text x="442" y="169" text-anchor="middle" font-size="9.6" font-weight="700" fill="#881337">BOTTLENECKS</text>
+
+  <!-- Bottleneck Cards inside Link Zone -->
+  <rect x="350" y="182" width="184" height="50" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="1.1"/>
+  <text x="442" y="201" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">B1. Narrow Shared Cap</text>
+  <text x="442" y="217" text-anchor="middle" font-size="8.8" fill="#475569">80–250 kbps vs. 2–5 Mbps raw</text>
+
+  <rect x="350" y="242" width="184" height="50" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="1.1"/>
+  <text x="442" y="261" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">B2. Frame Buffering Lag</text>
+  <text x="442" y="277" text-anchor="middle" font-size="8.8" fill="#475569">Stale video causes collisions</text>
+
+  <rect x="350" y="302" width="184" height="50" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="1.1"/>
+  <text x="442" y="321" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">B3. Command Starvation</text>
+  <text x="442" y="337" text-anchor="middle" font-size="8.8" fill="#475569">Video blocks STOP/steer TCP</text>
+
+  <rect x="350" y="362" width="184" height="50" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="1.1"/>
+  <text x="442" y="381" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">B4. Sudden LOS Blackout</text>
+  <text x="442" y="397" text-anchor="middle" font-size="8.8" fill="#475569">Loss of signal → runaway risk</text>
+
+  <!-- Channel A (Control Plane) -->
+  <line x1="300" y1="322" x2="582" y2="322" stroke="none"/>
+  <path d="M 300 456 L 580 456" stroke="#b91c1c" stroke-width="2.6" marker-end="url(#arr-red)"/>
+  <rect x="348" y="427" width="188" height="26" rx="3" fill="#ffffff" stroke="#b91c1c" stroke-width="1"/>
+  <text x="442" y="439" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b91c1c">CH-A: CTRL UDP :9000 (32B IP/pkt)</text>
+  <text x="442" y="450" text-anchor="middle" font-size="8.2" fill="#7f1d1d">4B Cmd + 10Hz HB (6–8 kbps resv.)</text>
+
+  <!-- Channel B (Data Plane) -->
+  <path d="M 580 518 L 300 518" stroke="#0369a1" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <rect x="346" y="524" width="192" height="32" rx="3" fill="#ffffff" stroke="#0369a1" stroke-width="1"/>
+  <text x="442" y="537" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0369a1">CH-B: DATA UDP :8001 (Adaptive)</text>
+  <text x="442" y="549" text-anchor="middle" font-size="8.2" fill="#0c4a6e">JPEG + 12B ts hdr + Throttled TLM</text>
+
+  <!-- ==================== DOMAIN III: ONBOARD SBC (RASPBERRY PI 5) ==================== -->
+  <rect x="566" y="110" width="440" height="500" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" stroke-dasharray="7,4"/>
+  <rect x="566" y="110" width="440" height="30" rx="6" fill="#15803d"/>
+  <text x="786" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">III. ONBOARD ROVER SBC — RASPBERRY PI 5 (EDGE NODE)</text>
+
+  <!-- Block III-A: Camera -->
+  <rect x="584" y="158" width="190" height="102" rx="5" fill="#ffffff" stroke="#15803d" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="679" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Camera Capture</text>
+  <line x1="598" y1="188" x2="760" y2="188" stroke="#dcfce7" stroke-width="1.2"/>
+  <text x="679" y="206" text-anchor="middle" font-size="9.8" fill="#334155">• USB V4L2 MJPG / CSI</text>
+  <text x="679" y="222" text-anchor="middle" font-size="9.8" fill="#334155">• Fixed 640×480 Native</text>
+  <text x="679" y="238" text-anchor="middle" font-size="9.8" fill="#15803d" font-weight="600">• BUFFERSIZE=1 (Mitigates B2)</text>
+
+  <!-- Block III-B: Adaptive Encoder -->
+  <rect x="798" y="158" width="190" height="102" rx="5" fill="#ffffff" stroke="#15803d" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="893" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Adaptive Video Encoder</text>
+  <line x1="812" y1="188" x2="974" y2="188" stroke="#dcfce7" stroke-width="1.2"/>
+  <text x="893" y="206" text-anchor="middle" font-size="9.8" fill="#334155">• In-Memory cv2.resize</text>
+  <text x="893" y="222" text-anchor="middle" font-size="9.8" fill="#334155">• 640×480→160×120 | Q70→18</text>
+  <text x="893" y="238" text-anchor="middle" font-size="9.8" fill="#15803d" font-weight="600">• Zero Restarts + Grayscale</text>
+
+  <!-- Block III-C: Central Traffic Budget Scheduler -->
+  <rect x="584" y="286" width="404" height="126" rx="5" fill="#ffffff" stroke="#15803d" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="584" y="286" width="404" height="24" rx="4" fill="#dcfce7"/>
+  <text x="786" y="302" text-anchor="middle" font-size="11.2" font-weight="700" fill="#14532d">Central Traffic Budget Scheduler (Mitigates B1, B2)</text>
+  <text x="786" y="328" text-anchor="middle" font-size="10" fill="#334155">• Thread-Safe 1 s Sliding Window (threading.Lock)</text>
+  <text x="786" y="346" text-anchor="middle" font-size="10" fill="#334155">• MTU Fragmentation Header Accounting (20B / 1480B frag + 8B UDP)</text>
+  <text x="786" y="364" text-anchor="middle" font-size="10" fill="#334155">• Priority Slice: Ctrl (6–8 kbps) → TLM (2–4 kbps) → Video (Remainder)</text>
+  <text x="786" y="382" text-anchor="middle" font-size="10" fill="#0f766e" font-weight="700">• Drop-Pressure Hysteresis: Fast Down (&gt;85% or Drop) | Slow Up (&lt;55%, 2s)</text>
+  <text x="786" y="400" text-anchor="middle" font-size="10" fill="#334155">• Pre-Send Guard: Drops Oversized Frames + Stamps 12B (frame_id, tx_ms)</text>
+
+  <!-- Block III-D: Command Rx & Link Monitor -->
+  <rect x="584" y="438" width="404" height="114" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="584" y="438" width="404" height="24" rx="4" fill="#fee2e2"/>
+  <text x="786" y="454" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7f1d1d">UDP Cmd Rx &amp; Link Monitor (Mitigates B3, B4)</text>
+  <text x="786" y="481" text-anchor="middle" font-size="10" fill="#334155">• Non-Blocking Socket Drain (True 20 Hz Control Loop)</text>
+  <text x="786" y="499" text-anchor="middle" font-size="10" fill="#334155">• Echoes cmd_seq &amp; cmd_age_ms into Telemetry</text>
+  <text x="786" y="517" text-anchor="middle" font-size="10" fill="#b91c1c" font-weight="700">• 250 ms LOS Timeout → Sends Explicit "S\n" &amp; Halts UART Feed</text>
+  <text x="786" y="535" text-anchor="middle" font-size="10" fill="#334155">• Handles Dynamic CAP:&lt;kbps&gt; Updates Live</text>
+
+  <!-- Internal Domain III Arrows -->
+  <line x1="774" y1="209" x2="796" y2="209" stroke="#15803d" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <line x1="893" y1="260" x2="893" y2="284" stroke="#15803d" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <path d="M 640 438 L 640 414" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+  <text x="698" y="429" font-size="8.6" fill="#15803d" font-weight="600">record cmd bytes</text>
+  <text x="786" y="582" text-anchor="middle" font-size="9.5" fill="#14532d" font-weight="600">Local Camera Rate Uncoupled from RF Link Cap</text>
+
+  <!-- ==================== DOMAIN IV: MCU & ACTUATION ==================== -->
+  <rect x="1044" y="110" width="372" height="500" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+  <rect x="1044" y="110" width="372" height="30" rx="6" fill="#b91c1c"/>
+  <text x="1230" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">IV. REAL-TIME MCU &amp; ACTUATION</text>
+
+  <!-- Block IV-A: ESP32-S3 -->
+  <rect x="1064" y="162" width="332" height="126" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="1230" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">ESP32-S3 Safety MCU</text>
+  <line x1="1080" y1="193" x2="1380" y2="193" stroke="#fee2e2" stroke-width="1.2"/>
+  <text x="1230" y="213" text-anchor="middle" font-size="10.1" fill="#334155">• Fixed char[64] Serial Parser (Zero Heap Frag.)</text>
+  <text x="1230" y="231" text-anchor="middle" font-size="10.1" fill="#334155">• 20 kHz LEDC PWM (RPWM/LPWM, EN=HIGH)</text>
+  <text x="1230" y="249" text-anchor="middle" font-size="10.1" fill="#b91c1c" font-weight="700">• 450 ms Hardware Watchdog → PWM = 0 (B4)</text>
+  <text x="1230" y="267" text-anchor="middle" font-size="10.1" fill="#334155">• Right-Side Mirror Inversion Flag</text>
+
+  <!-- Block IV-B: Drivers -->
+  <rect x="1064" y="318" width="332" height="106" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1230" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Dual IBT-2 / BTS7960 Drivers</text>
+  <line x1="1080" y1="348" x2="1380" y2="348" stroke="#fee2e2" stroke-width="1.2"/>
+  <text x="1230" y="368" text-anchor="middle" font-size="10.1" fill="#334155">• Left Driver: FL + RL Motors (GPIO 4,5,6,9)</text>
+  <text x="1230" y="386" text-anchor="middle" font-size="10.1" fill="#334155">• Right Driver: FR + RR Motors (GPIO 7,15,16,10)</text>
+  <text x="1230" y="404" text-anchor="middle" font-size="10.1" fill="#b91c1c" font-weight="600">• Common Logic GND with ESP32-S3</text>
+
+  <!-- Block IV-C: Motors / Chassis -->
+  <rect x="1064" y="454" width="332" height="104" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1230" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">4× 12V DC Motors + PVC Rover</text>
+  <line x1="1080" y1="484" x2="1380" y2="484" stroke="#fee2e2" stroke-width="1.2"/>
+  <text x="1230" y="504" text-anchor="middle" font-size="10.1" fill="#334155">• 9 Tees + 5 Elbows (4 Downward Wheel Legs)</text>
+  <text x="1230" y="522" text-anchor="middle" font-size="10.1" fill="#334155">• Top Plate Structural Gusset + 26 cm Mast</text>
+  <text x="1230" y="540" text-anchor="middle" font-size="10.1" fill="#334155">• Speed Capped 0.35–0.50 m/s (Stopping Dist.)</text>
+
+  <!-- USB/UART Link (Pi -> ESP32-S3) -->
+  <path d="M 988 495 L 1024 495 L 1024 225 L 1062 225" fill="none" stroke="#b91c1c" stroke-width="2.4" marker-end="url(#arr-red)"/>
+  <rect x="994" y="346" width="58" height="44" rx="3" fill="#ffffff" stroke="#b91c1c" stroke-width="1"/>
+  <text x="1023" y="361" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b91c1c">USB/UART</text>
+  <text x="1023" y="373" text-anchor="middle" font-size="8" fill="#7f1d1d">115200 bps</text>
+  <text x="1023" y="384" text-anchor="middle" font-size="8" fill="#7f1d1d">20 Hz Feed</text>
+
+  <!-- Internal Domain IV Arrows -->
+  <line x1="1230" y1="288" x2="1230" y2="316" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <line x1="1230" y1="424" x2="1230" y2="452" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="1230" y="582" text-anchor="middle" font-size="9.5" fill="#7f1d1d" font-weight="600">Decoupled Hardware Failsafe (Survives Pi Freeze)</text>
+
+  <!-- ==================== DOMAIN V: ISOLATED POWER SUBSYSTEM ==================== -->
+  <rect x="566" y="630" width="850" height="86" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="566" y="630" width="215" height="86" rx="6" fill="#b45309"/>
+  <text x="673" y="661" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">V. ISOLATED POWER</text>
+  <text x="673" y="678" text-anchor="middle" font-size="10.2" font-weight="600" fill="#fef3c7">12V Lead-Acid Battery</text>
+  <text x="673" y="694" text-anchor="middle" font-size="9" fill="#fde68a">(Mounted Low &amp; Dead-Center)</text>
+
+  <!-- Power Rail Boxes -->
+  <rect x="802" y="646" width="166" height="54" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1.3"/>
+  <text x="885" y="668" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">15–20A Fuse + Switch</text>
+  <text x="885" y="685" text-anchor="middle" font-size="9" fill="#92400e">Star-Point Power Split</text>
+
+  <rect x="996" y="646" width="194" height="54" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1.3"/>
+  <text x="1093" y="668" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">5.1V / 5A Switching Buck</text>
+  <text x="1093" y="685" text-anchor="middle" font-size="9" fill="#92400e">Dedicated Pi 5 USB-C Rail</text>
+
+  <rect x="1218" y="646" width="180" height="54" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1.3"/>
+  <text x="1308" y="668" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">Direct 12V Motor Rail</text>
+  <text x="1308" y="685" text-anchor="middle" font-size="9" fill="#92400e">14–16 AWG → Dual IBT-2</text>
+
+  <line x1="781" y1="673" x2="800" y2="673" stroke="#b45309" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <line x1="968" y1="673" x2="994" y2="673" stroke="#b45309" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <path d="M 885 700 L 885 709 L 1308 709 L 1308 702" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <!-- Buck UP to Pi 5 & Motor Rail UP to Drivers -->
+  <path d="M 1093 646 L 1093 620 L 786 620 L 786 612" fill="none" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <line x1="1308" y1="646" x2="1308" y2="612" stroke="#b45309" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+  <!-- ==================== LEGEND & BOTTLE-NECK SUMMARY STRIP ==================== -->
+  <rect x="28" y="630" width="520" height="86" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="44" y="651" font-size="10.5" font-weight="700" fill="#0f172a">SIGNAL &amp; DOMAIN LEGEND</text>
+  <line x1="44" y1="669" x2="84" y2="669" stroke="#b91c1c" stroke-width="2.6" marker-end="url(#arr-red)"/>
+  <text x="94" y="673" font-size="9.5" fill="#334155">Control / Watchdog / Safety (UDP :9000, UART 20 Hz)</text>
+  <line x1="44" y1="690" x2="84" y2="690" stroke="#0369a1" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <text x="94" y="694" font-size="9.5" fill="#334155">Adaptive Video &amp; Telemetry (UDP :8001, IP-Layer Metered)</text>
+  <line x1="370" y1="669" x2="410" y2="669" stroke="#15803d" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="418" y="673" font-size="9.5" fill="#334155">Local Onboard Vision</text>
+  <line x1="370" y1="690" x2="410" y2="690" stroke="#b45309" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <text x="418" y="694" font-size="9.5" fill="#334155">Isolated Power Rails</text>
+
+  <!-- Bottom Mission Bottleneck Traceability Footer -->
+  <rect x="28" y="732" width="1388" height="98" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="44" y="754" font-size="11" font-weight="700" fill="#0f172a">LUNAR / MARS MISSION BOTTLENECK MITIGATION MATRIX (VERIFIED ON LOOPBACK BENCHMARK: 0 CAP VIOLATIONS AT 250 / 150 / 80 kbps)</text>
+
+  <text x="44" y="778" font-size="10" font-weight="700" fill="#9f1239">B1. Fixed Bandwidth Cap:</text>
+  <text x="200" y="778" font-size="9.8" fill="#334155">Central Traffic Budget Scheduler + MTU fragmentation header accounting + pre-send frame-drop guard.</text>
+  <text x="44" y="797" font-size="10" font-weight="700" fill="#9f1239">B2. Buffering / Video Lag:</text>
+  <text x="200" y="797" font-size="9.8" fill="#334155">BUFFERSIZE=1 capture, in-memory resize/JPEG (no camera restarts), 12B timestamp header for live Frame Age.</text>
+  <text x="744" y="778" font-size="10" font-weight="700" fill="#9f1239">B3. Command Starvation:</text>
+  <text x="900" y="778" font-size="9.8" fill="#334155">Dedicated UDP :9000 socket, 4B binary payload, latest-command semantics, 20 Hz non-blocking drain.</text>
+  <text x="744" y="797" font-size="10" font-weight="700" fill="#9f1239">B4. Sudden LOS Blackout:</text>
+  <text x="900" y="797" font-size="9.8" fill="#334155">3-stage safe-stop: HUD 0.8s alert → Pi 250ms monitor ("S\n") → ESP32-S3 450ms hardware watchdog.</text>
+  <text x="44" y="818" font-size="9" fill="#64748b" font-style="italic">Measurement boundary: IP-layer bytes (payload + 8B UDP + 20B per IPv4 fragment). Physical Wi-Fi airtime &amp; surface stopping distance to be validated empirically on the course.</text>
+</svg>

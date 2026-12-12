@@ -1,0 +1,4 @@
+cap_kbps,avg_kbps,peak_kbps,exceeded_samples,sent_fps,dropped_frames,final_tier,final_res,final_q
+250.0,100.0,227.99,0,5.0,1,LOW,240x180,28
+150.0,71.24,145.18,0,4.2,3,LOW,240x180,28
+80.0,34.97,70.03,0,3.0,4,ULTRA_LOW,160x120,18

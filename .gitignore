@@ -20,3 +20,6 @@ recordings/
 
 # Office / PowerPoint lock files
 ~$*
+
+# Local ExecuTorch venv
+.venv_et/
