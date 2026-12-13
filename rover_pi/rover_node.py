@@ -169,7 +169,14 @@ def main():
     parser.add_argument("--camera", default="0", help="Camera index (e.g. 0) or device path")
     parser.add_argument("--cap-kbps", type=float, default=250.0, help="Initial bandwidth cap (kbps)")
     parser.add_argument("--mock", action="store_true", help="Run without physical ESP32-S3/camera")
+    parser.add_argument("--v2-advisor", action="store_true", help="Enable V2 zero-training OpenCV corridor advisor (advisory only)")
     args = parser.parse_args()
+
+    v2_advisor = None
+    if args.v2_advisor:
+        from v2_corridor_advisor import CorridorAdvisor
+        v2_advisor = CorridorAdvisor()
+        print("[V2] Zero-training Corridor Advisor ENABLED (advisory-only, never overrides WASD)")
 
     scheduler = TrafficBudgetScheduler(cap_kbps=args.cap_kbps)
     bridge = SerialBridge(args.serial_port, mock=args.mock)
@@ -265,6 +272,7 @@ def main():
     last_health_ts = 0.0
     pi_health = read_pi_health()
     last_encode_ms = 0.0
+    v2_result = None
     frame_id = 0
 
     print(f"[ROVER] Listening UDP cmds on :{args.cmd_port}, streaming to {args.ground_ip}:{args.video_port} (cap={args.cap_kbps} kbps)")
@@ -285,6 +293,9 @@ def main():
             cv2.putText(frame, label, (24, 240), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (0, 220, 120), 2)
             bx = int((time.monotonic() * 140) % 580)
             cv2.rectangle(frame, (bx, 290), (bx + 50, 320), (88, 166, 255), -1)
+
+        if v2_advisor is not None:
+            v2_result = v2_advisor.analyze(frame)
 
         t_enc = time.perf_counter()
         resized = cv2.resize(frame, (profile.width, profile.height))
@@ -319,7 +330,7 @@ def main():
                 cmd_age_ms = round((now - state["last_hb_ts"]) * 1000.0, 1) if state["last_hb_ts"] > 0 else -1
                 cmd_seq = state["last_cmd_seq"]
                 estop = state["estop"]
-            telem_payload = json.dumps({
+            payload_obj = {
                 "link": link_ok,
                 "estop": estop,
                 "cmd_seq": cmd_seq,
@@ -329,7 +340,15 @@ def main():
                 "pi_uart_tx": bridge.last_tx,
                 "esp32": bridge.get_snapshot(),
                 "usage": scheduler.get_usage(),
-            }).encode("utf-8")
+            }
+            if v2_result is not None:
+                payload_obj["v2"] = {
+                    "c": v2_result["code"],
+                    "s": v2_result["suggestion"],
+                    "l": [round(v2_result["clutter"]["LEFT"]), round(v2_result["clutter"]["STRAIGHT"]), round(v2_result["clutter"]["RIGHT"])],
+                    "ms": v2_result["latency_ms"],
+                }
+            telem_payload = json.dumps(payload_obj).encode("utf-8")
             tlm_packet = b"TLM:" + telem_payload
             video_sock.sendto(tlm_packet, (args.ground_ip, args.video_port))
             scheduler.record_packet(len(tlm_packet), category="telemetry")

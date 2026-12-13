@@ -119,6 +119,14 @@
       border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(4px);
     }
     .cam-pill-r { left: auto; right: 12px; }
+    .v2-strip {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      display: none; align-items: center; gap: 12px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(9,13,22,0.86); color: #f8fafc; font-size: 12px; font-weight: 800;
+      border: 1px solid rgba(56,189,248,0.45); backdrop-filter: blur(4px);
+    }
+    .v2-strip.show { display: flex; }
+    .v2-lanes { font-size: 10.5px; font-weight: 700; color: #cbd5e1; }
 
     .meter-card { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; }
     .gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -170,10 +178,10 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-mark">SF</div>
+      <img src="/team_logo.jpg" alt="Team Techtonics Logo" style="height:40px;width:40px;object-fit:contain;border-radius:7px;border:1px solid var(--line);background:#fff;padding:1px;" />
       <div>
         <h1>STARFORGE HW-1</h1>
-        <span>Bandwidth-Capped Teleoperation Rover</span>
+        <span>Team Techtonics · Bandwidth-Capped Teleoperation</span>
       </div>
     </div>
     <div class="top-right">
@@ -240,6 +248,11 @@
         <img src="/video_feed" alt="Live Rover Camera" />
         <div id="cam-mode" class="cam-pill mono">Connecting camera...</div>
         <div id="cam-fps" class="cam-pill cam-pill-r mono">0.0 FPS</div>
+        <div id="v2-strip" class="v2-strip mono">
+          <span id="v2-dir" style="color:#4ade80;">▲ STRAIGHT</span>
+          <span id="v2-lanes" class="v2-lanes">L:0% · S:0% · R:0%</span>
+          <span id="v2-ms" class="v2-lanes">0.0 ms</span>
+        </div>
       </div>
 
       <div class="card meter-card">
@@ -279,6 +292,18 @@
           <div class="kpi"><div class="k">Peak Usage</div><div id="k-peak" class="v">0.0</div></div>
           <div class="kpi"><div class="k">Times Over Cap</div><div id="k-viol" class="v" style="color:var(--ok);">0</div></div>
           <div class="kpi"><div class="k">Video Smoothness</div><div id="k-fps" class="v">0.0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="c-title">
+          <span>Safe Path &amp; Relative Map</span>
+          <button class="pill-btn" style="padding:2px 8px;font-size:10px;" onclick="clearMap()">Clear</button>
+        </div>
+        <canvas id="map-canvas" width="280" height="148" style="width:100%;height:148px;background:#090d16;border:1px solid #1e293b;border-radius:8px;display:block;"></canvas>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:5px;" class="mono">
+          <span id="map-adv">Safe Path: V1 Manual</span>
+          <span>Est. Dead-Reckoning</span>
         </div>
       </div>
 
@@ -342,6 +367,98 @@
     let sumKbps = 0, cntKbps = 0, peakKbps = 0, violations = 0;
     let logging = false, csvRows = [];
     const canvas = document.getElementById('bw-chart'), ctx = canvas.getContext('2d');
+    const mapCanvas = document.getElementById('map-canvas'), mctx = mapCanvas.getContext('2d');
+
+    // Relative dead-reckoning rover map state (estimated from commanded L/R + V2 local hazards)
+    let rx = 0, ry = 0, rth = -Math.PI / 2, lastMapTs = performance.now();
+    const trail = [{ x: 0, y: 0 }];
+    let lastV2 = null;
+    function clearMap() { rx = 0; ry = 0; rth = -Math.PI / 2; trail.length = 0; trail.push({ x: 0, y: 0 }); }
+
+    function drawMap(lc, linkOk) {
+      const now = performance.now();
+      const dt = Math.min(0.25, (now - lastMapTs) / 1000);
+      lastMapTs = now;
+
+      if (linkOk && !estopActive) {
+        const vL = (lc.left_pct ?? 0) / 100;
+        const vR = (lc.right_pct ?? 0) / 100;
+        const v = (vL + vR) * 0.5 * 36;    // scaled px/sec for clear visual trail
+        const omega = (vR - vL) * 1.15;    // rad/sec estimate
+        rth += omega * dt;
+        rx += Math.cos(rth) * v * dt;
+        ry += Math.sin(rth) * v * dt;
+        const last = trail[trail.length - 1];
+        if (Math.hypot(rx - last.x, ry - last.y) > 2.2) {
+          trail.push({ x: rx, y: ry });
+          if (trail.length > 260) trail.shift();
+        }
+      }
+
+      const w = mapCanvas.width, h = mapCanvas.height;
+      mctx.clearRect(0, 0, w, h);
+
+      // Center camera on rover so rover stays nicely visible
+      const ox = w / 2 - rx, oy = h / 2 - ry;
+
+      // Subtle tactical grid
+      mctx.strokeStyle = '#141e2e'; mctx.lineWidth = 1;
+      const g = 24;
+      for (let x = ((ox % g) + g) % g; x < w; x += g) { mctx.beginPath(); mctx.moveTo(x, 0); mctx.lineTo(x, h); mctx.stroke(); }
+      for (let y = ((oy % g) + g) % g; y < h; y += g) { mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(w, y); mctx.stroke(); }
+
+      // Origin marker
+      mctx.fillStyle = '#475569';
+      mctx.beginPath(); mctx.arc(ox, oy, 3, 0, Math.PI * 2); mctx.fill();
+
+      // Breadcrumb path trail
+      if (trail.length > 1) {
+        mctx.strokeStyle = '#38bdf8'; mctx.lineWidth = 2;
+        mctx.beginPath();
+        trail.forEach((p, i) => {
+          const px = ox + p.x, py = oy + p.y;
+          i === 0 ? mctx.moveTo(px, py) : mctx.lineTo(px, py);
+        });
+        mctx.stroke();
+      }
+
+      // Draw V2 local hazard arcs & safe-path arrow ahead of rover
+      mctx.save();
+      mctx.translate(w / 2, h / 2);
+      mctx.rotate(rth + Math.PI / 2); // local frame: UP = forward
+
+      if (lastV2) {
+        const clut = lastV2.l || [0, 0, 0];
+        const angles = [-Math.PI / 2 - 0.55, -Math.PI / 2, -Math.PI / 2 + 0.55];
+        const names = ['LEFT', 'STRAIGHT', 'RIGHT'];
+        for (let i = 0; i < 3; i++) {
+          const c = clut[i];
+          const isBest = lastV2.s === names[i];
+          mctx.strokeStyle = isBest ? '#22c55e' : (c >= 22 ? '#ef4444' : '#f59e0b');
+          mctx.lineWidth = isBest ? 5 : 3.5;
+          mctx.beginPath();
+          mctx.arc(0, 0, 34, angles[i] - 0.23, angles[i] + 0.23);
+          mctx.stroke();
+        }
+        // Safe-path arrow
+        if (lastV2.s !== 'NO SAFE SUGGESTION') {
+          const a = lastV2.s === 'LEFT' ? -0.55 : (lastV2.s === 'RIGHT' ? 0.55 : 0);
+          mctx.save();
+          mctx.rotate(a);
+          mctx.strokeStyle = '#4ade80'; mctx.lineWidth = 2.4;
+          mctx.beginPath(); mctx.moveTo(0, -10); mctx.lineTo(0, -46); mctx.stroke();
+          mctx.fillStyle = '#4ade80';
+          mctx.beginPath(); mctx.moveTo(0, -52); mctx.lineTo(-5, -43); mctx.lineTo(5, -43); mctx.closePath(); mctx.fill();
+          mctx.restore();
+        }
+      }
+
+      // Rover icon
+      mctx.fillStyle = '#f8fafc'; mctx.strokeStyle = '#2563eb'; mctx.lineWidth = 1.6;
+      mctx.beginPath(); mctx.moveTo(0, -10); mctx.lineTo(-7, 8); mctx.lineTo(7, 8); mctx.closePath();
+      mctx.fill(); mctx.stroke();
+      mctx.restore();
+    }
 
     function resetStats() { sumKbps = 0; cntKbps = 0; peakKbps = 0; violations = 0; hist.length = 0; }
     function toggleLog() {
@@ -449,6 +566,25 @@
       // Camera pills
       document.getElementById('cam-mode').textContent = `${u.resolution ?? '--'} · Q${u.jpeg_quality ?? '--'}${u.grayscale ? ' · B&W' : ''}`;
       document.getElementById('cam-fps').textContent = `${(d.rx_fps ?? 0).toFixed(1)} FPS`;
+
+      // Optional V2 Corridor Advisory overlay (hidden automatically in pure V1 mode)
+      const v2s = document.getElementById('v2-strip');
+      lastV2 = d.v2 || null;
+      if (d.v2) {
+        v2s.classList.add('show');
+        const dirEl = document.getElementById('v2-dir');
+        const icon = d.v2.s === 'LEFT' ? '◀ ' : d.v2.s === 'RIGHT' ? '▶ ' : d.v2.s === 'STRAIGHT' ? '▲ ' : '■ ';
+        dirEl.textContent = icon + d.v2.s;
+        dirEl.style.color = d.v2.s === 'NO SAFE SUGGESTION' ? '#f87171' : '#4ade80';
+        const l = d.v2.l || [0,0,0];
+        document.getElementById('v2-lanes').textContent = `L:${l[0]}% · S:${l[1]}% · R:${l[2]}%`;
+        document.getElementById('v2-ms').textContent = `${d.v2.ms ?? 0} ms`;
+        document.getElementById('map-adv').textContent = `Safe Path: ${d.v2.s}`;
+      } else {
+        v2s.classList.remove('show');
+        document.getElementById('map-adv').textContent = 'Safe Path: V1 Manual';
+      }
+      drawMap(d.laptop_cmd || {}, !!d.link);
 
       // Right KPIs
       document.getElementById('k-avg').textContent = cntKbps ? (sumKbps / cntKbps).toFixed(1) : '0.0';
