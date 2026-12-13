@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 import uvicorn
 
 CMD_STRUCT = struct.Struct("<bbBB")      # left_pct, right_pct, flags, seq
@@ -108,6 +108,11 @@ def build_hud_snapshot() -> dict:
 async def index():
     html_path = Path(__file__).parent / "static" / "index.html"
     return HTMLResponse(html_path.read_text(encoding="utf-8"))
+
+
+@app.get("/team_logo.jpg")
+async def team_logo():
+    return FileResponse(Path(__file__).parent / "static" / "team_logo.jpg")
 
 
 @app.get("/api/metrics")

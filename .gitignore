@@ -23,3 +23,6 @@ recordings/
 
 # Local ExecuTorch venv
 .venv_et/
+
+# Downloaded datasets
+data/
