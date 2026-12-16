@@ -24,6 +24,12 @@
 
 </div>
 
+<div align="center">
+  <img src="assets/rover_hardware_prototype.jpg" alt="STARFORGE HW-1 Physical Rover Prototype (Top-Down)" width="54%" />
+  <br />
+  <sub><b>Physical Hardware Prototype:</b> PVC spaceframe chassis carrying Raspberry Pi 5, ESP32-S3, dual BTS7960/IBT-2 motor drivers, <code>12V</code> drive battery + isolated <code>5V</code> compute power bank, Lenovo FHD USB camera, and 4× geared motors.</sub>
+</div>
+
 ---
 
 ## 🎯 Mission Overview & Real Novelty
